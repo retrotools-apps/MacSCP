@@ -1,4 +1,4 @@
-![MacSCP. Remote operations. One workspace. For macOS, by RetroTools.](docs/images/readme-header.svg)
+![MacSCP — SFTP, S3 and WebDAV for macOS, by RetroTools.](docs/images/readme-header.svg)
 
 # MacSCP — Native macOS SFTP, S3 and WebDAV client
 
@@ -7,19 +7,12 @@
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue)](https://github.com/retrotools-apps/MacSCP#install-the-latest-stable-release)
 [![License: GPLv3+](https://img.shields.io/badge/license-GPLv3%2B-blue)](LICENSE)
 
-MacSCP is an open-source WinSCP alternative for Mac, with a dual-pane file
-manager for SFTP, S3-compatible storage and WebDAV. Edit remote files in your
-Mac applications, open saved SSH sessions in your preferred terminal and manage
-SSH tunnels from a dedicated workspace.
+MacSCP is an open-source two-pane file manager for SFTP, S3-compatible storage
+and WebDAV. It supports remote editing in Mac applications, saved SSH connections
+and port forwarding. Requires macOS 15 or later on Apple Silicon or Intel.
 
 <p align="center">
-  <strong>Remote files, your Mac apps and ready-to-use SSH terminals.</strong><br>
-  For sysadmins, platform teams and integration developers.<br>
-  macOS 15+ · Apple Silicon &amp; Intel · GPLv3+
-</p>
-
-<p align="center">
-  <a href="https://github.com/retrotools-apps/MacSCP/releases/latest"><strong>Get MacSCP ↗</strong></a>
+  <a href="https://github.com/retrotools-apps/MacSCP/releases/latest"><strong>Download MacSCP</strong></a>
   &nbsp; · &nbsp;
   <a href="https://retrotools-apps.github.io/MacSCP/web/">Website</a>
   &nbsp; · &nbsp;
@@ -32,11 +25,11 @@ SSH tunnels from a dedicated workspace.
 
 ![MacSCP local and remote file panes with fictional demonstration data](docs/web/assets/screenshots/workspace-light.webp)
 
-## Work directly where systems live.
+## File transfers and remote editing
 
-Browse, edit and transfer files between your Mac and remote systems in a native
-workspace. Continue in the Mac applications and terminal you already use.
-MacSCP supports SFTP over SSH, S3-compatible storage and WebDAV.
+Browse local and remote folders side by side, queue uploads and downloads,
+and open remote files in your Mac applications. File connections support SFTP
+over SSH, S3-compatible storage and WebDAV.
 
 SSH/SFTP connections remember the last successfully opened local and remote
 folders on this Mac, including across reconnects and application restarts. If a
@@ -77,22 +70,22 @@ opt-in IPv4 and IPv6 public lookups concurrently.
 
 
 
-- **Move data with control.** Queue files and folders, resolve conflicts, limit
-  bandwidth and verify checksums. Drag between panes or Finder when that is the
-  fastest path.
-- **Edit with the right Mac application.** Associate extensions such as
+- **File transfers.** Transfer files and folders, resolve conflicts,
+  limit bandwidth and verify checksums. Drag files between panes or Finder.
+- **Remote editing.** Associate extensions such as
   `.txt`, `.docx` or `.pptx` with the application you prefer. MacSCP downloads
   the remote file, opens it locally and uploads saved changes back to the same
   server path. Its built-in editor remains available for UTF-8 text.
-- **Open a shell without rebuilding the connection.** Launch the selected SSH
+- **SSH terminal.** Launch the selected SSH
   session in Terminal, iTerm or another terminal application. MacSCP carries
   over the saved endpoint, supported route and available credentials to a
   separate system OpenSSH connection.
-- **Put two servers side by side.** Pair two SSH/SFTP sessions and transfer
-  between them without sharing credentials. Compatible sessions on the same
-  endpoint and account can copy directly on the server.
+- **Remote-to-remote copies.** Pair two SSH/SFTP sessions and transfer
+  through your Mac without sharing credentials between servers. Compatible
+  sessions on the same endpoint, account and connection route can copy directly
+  on the server.
 
-## Keep everyday environments organized.
+## Saved connections and login sets
 
 Group related endpoints, choose recognizable icons and colors, and reuse login
 sets backed by passwords, private keys or the local SSH agent. Import selected
@@ -109,7 +102,7 @@ it can be sent through the standard macOS AirDrop, Mail or Messages extensions.
 ![MacSCP connections overview with grouped fictional servers](docs/web/assets/screenshots/connections-light.webp)
 
 <details>
-<summary><strong>A closer look at reusable login sets</strong></summary>
+<summary><strong>Connection form with a reusable login set</strong></summary>
 
 ![MacSCP new connection form using a fictional reusable login set](docs/web/assets/screenshots/new-connection-light.webp)
 
@@ -119,25 +112,26 @@ Customize group contrast, sidebar density, colors and identity icons. The
 interface is available in English, French, German, Spanish, Italian, Romanian
 and Polish.
 
-## Treat tunnels as infrastructure.
+## SSH port forwarding and SOCKS5
 
 Configure local or remote forwarding and SOCKS5 in a dedicated workspace. Reuse
 saved SSH connections, an optional jump host and supported TLS-gateway settings.
 
 - Start one tunnel or a related group, filter active mappings and control them
   from the menu bar.
-- Keep tunnels independent of file tabs, with optional startup and automatic
-  reconnection.
+- Run tunnels independently of file tabs. Enable automatic startup and
+  reconnection when needed.
 - Open active local HTTP or HTTPS mappings directly in a browser.
 - Inspect the process holding an occupied local port before choosing whether to
   free it and restart the tunnel.
 
 ![MacSCP tunnels workspace with an active demonstration HTTPS tunnel and browser-access button](docs/web/assets/screenshots/tunnels-light.webp)
 
-## Know what connects. Know what is stored.
+## Credential storage and SSH host keys
 
-If an SSH server changes its host key, the connection stops. Verify the new
-fingerprint independently, then choose **Replace host key** on the failure
+Unknown SSH host keys require explicit confirmation. If an SSH server changes
+its host key, the connection stops. Verify the new fingerprint independently,
+then choose **Replace host key** on the failure
 screen or connection alert. This single explicit action atomically replaces
 only the old key for the affected host and port with the exact public key from
 the rejected handshake. Reconnecting to that same key requires no second trust
@@ -149,22 +143,23 @@ and audit log, including the endpoint and old/new fingerprints, even when
 detailed diagnostic logging is off.
 
 
-- **Credentials stay out of session files.** Saved passwords and passphrases
-  use macOS Keychain. Unknown SSH host keys require explicit confirmation; a
-  changed key stops the connection.
-- **No analytics or background telemetry.** Network access is limited to
-  configured connections, signed update checks and optional public-IP discovery
-  on your server.
+- **Passwords and passphrases use macOS Keychain.** Saved connection settings
+  contain no secrets. Exports can include selected secrets or managed private
+  keys; review the export and encryption options before sharing an archive.
+- **No analytics or advertising tracking.** MacSCP sends no usage data to
+  RetroTools. Update checks contact GitHub; optional public-IP discovery makes
+  requests from your server to external services.
 - **Diagnostics and local audit trails.** Inspect endpoints and jump routes,
   trace failures, review server information and measure throughput. Optional
-  audit logs exclude passwords, keys and file contents.
-- **Reviewed code, visible limits.** The public source is subject to repeated
-  source-level security review. These reviews must not be interpreted as an
-  independent certification or a substitute for penetration and runtime testing.
+  audit logs exclude passwords, private keys and file contents. They can contain
+  server names, account names and paths; review them before sharing.
+- **Source code and security reports.** Read the
+  [source code](https://github.com/retrotools-apps/MacSCP) and
+  [security policy](SECURITY.md). Report suspected vulnerabilities through the
+  policy's private reporting channel.
 
-The external terminal remains your terminal: its profiles, fonts, colors,
-shell and tools stay unchanged. MacSCP does not include an integrated terminal
-emulator.
+External terminals retain their own profiles, fonts, colors, shell and tools.
+MacSCP does not include an integrated terminal emulator.
 
 ## Install the latest stable release.
 
@@ -224,7 +219,7 @@ qualified profile-backed build with the appropriate entitlements.
 <details>
 <summary><strong>Protocols and practical limits</strong></summary>
 
-File sessions use SFTP over SSH, not the legacy SCP wire protocol. FTP, SMB and
+SSH file transfers use SFTP, not the legacy SCP wire protocol. FTP, SMB and
 AFP are not supported. SSH routes support one jump host; multi-hop jump chains
 are not supported. Same-server copies need a POSIX shell with `cp`; unsupported
 copies fail rather than silently changing route. See the user guide for

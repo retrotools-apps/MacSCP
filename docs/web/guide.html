@@ -52,7 +52,7 @@
 
 <section id="paired">
 <h2>Copy between two remote servers</h2>
-<ol><li>Open two SCP sessions.</li><li>Drag one tab onto the <strong>center</strong> of the other. The dragged session appears in the left pane. Dropping near an edge reorders tabs instead.</li><li>Select files and transfer them using drag and drop, <strong>Space</strong>, the context menu or the pane's arrow.</li></ol>
+<ol><li>Open two SSH/SFTP sessions.</li><li>Drag one tab onto the <strong>center</strong> of the other. The dragged session appears in the left pane. Dropping near an edge reorders tabs instead.</li><li>Select files and transfer them using drag and drop, <strong>Space</strong>, the context menu or the pane's arrow.</li></ol>
 <p>The paired header shows the copy route. Between different servers, files pass through your Mac. When both panes use the same SSH server, account and connection route, MacSCP can copy directly on that server. Direct copies require a POSIX shell with <code>cp</code>; if the server cannot perform the operation, the copy fails.</p>
 <p>A shared jump host does not enable a direct copy between different servers. Different host aliases are not automatically treated as the same server. You cannot copy a file onto itself or a folder into itself.</p>
 <p>Choose <strong>Local / remote view</strong> to return to the usual layout. Both connections stay open and queued copies continue. Closing a destination tab cancels copies being sent to it.</p>

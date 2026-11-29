@@ -110,7 +110,7 @@ check the displayed checksum type before comparing values.
 
 ### Copy between two remote servers
 
-1. Open two SCP sessions.
+1. Open two SSH/SFTP sessions.
 2. Drag one tab onto the **center** of the other tab. The dragged session
    appears in the left pane. Dropping near a tab's edge reorders tabs instead.
 3. Select files and transfer them using drag and drop, **Space**, the context
