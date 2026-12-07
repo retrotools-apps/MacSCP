@@ -160,21 +160,28 @@ struct SidebarGroupBandBackground: View {
     var body: some View {
         ZStack {
             ForEach(layers, id: \.groupID) { layer in
-                let base = colorsEnabled ? (layer.depth == 0 ? 0.045 : 0.085)
+                let base = colorsEnabled ? GroupTintStyle.colorOpacity(dark: scheme == .dark)
                     : GroupNeutralStyle.opacity(darker: layer.darkerNeutral, dark: scheme == .dark)
                 let color = colorsEnabled
                     ? (layer.color?.swiftUIColor ?? Color(hue: layer.hue, saturation: scheme == .dark ? 0.38 : 0.45,
                             brightness: scheme == .dark ? 0.94 : 0.82))
                     : Color.primary
-                UnevenRoundedRectangle(topLeadingRadius: layer.starts ? 8 : 0,
+                let region = UnevenRoundedRectangle(topLeadingRadius: layer.starts ? 8 : 0,
                     bottomLeadingRadius: layer.ends ? 8 : 0,
                     bottomTrailingRadius: layer.ends ? 8 : 0,
                     topTrailingRadius: layer.starts ? 8 : 0)
+                region
                     .fill(highContrast
                         ? AnyShapeStyle(GroupSurfaceStyle.surface(hue: layer.hue, customColor: layer.color,
                             darkerNeutral: layer.darkerNeutral, dark: scheme == .dark, colorsEnabled: colorsEnabled))
                         : AnyShapeStyle(LinearGradient(colors: [color.opacity(base + layer.startFraction * 0.02),
                             color.opacity(base + layer.endFraction * 0.02)], startPoint: .top, endPoint: .bottom)))
+                    .background {
+                        // Give a nested tint its own base so its hue stays distinct from its parent.
+                        if layer.depth > 0 && colorsEnabled && !highContrast {
+                            region.fill(DesignTokens.sidebarSurface)
+                        }
+                    }
                     .padding(.leading, 4 + SidebarIndentation.leading(depth: layer.depth))
                     .padding(.trailing, 4 + SidebarIndentation.leading(depth: layer.depth))
                     .padding(.top, layer.starts ? (layer.depth == 0 ? 8 : 2) : 0)
@@ -248,7 +255,7 @@ struct GroupContentTint: View {
                     GroupSurfaceStyle.surface(hue: hue ?? 0.62, customColor: customColor,
                         darkerNeutral: darkerNeutral, dark: scheme == .dark, colorsEnabled: colorsEnabled)
                 } else {
-                    color.opacity(colorsEnabled ? GroupTintStyle.cardOpacity(dark: scheme == .dark)
+                    color.opacity(colorsEnabled ? GroupTintStyle.colorOpacity(dark: scheme == .dark)
                         : GroupTintStyle.cardNeutralOpacity(darker: darkerNeutral, dark: scheme == .dark))
                 }
             }
@@ -258,9 +265,8 @@ struct GroupContentTint: View {
 }
 
 enum GroupTintStyle {
-    /// Full-card tint must remain a cue, not a second surface colour. These
-    /// values keep semantic primary/secondary text readable in both schemes.
-    static func cardOpacity(dark: Bool) -> Double { dark ? 0.055 : 0.045 }
+    /// Soft group backgrounds share a tint strength across the sidebar and cards.
+    static func colorOpacity(dark: Bool) -> Double { dark ? 0.28 : 0.32 }
     /// Light cards keep their white surface when group colours are disabled;
     /// the alternating neutral treatment is useful only against dark chrome.
     static func cardNeutralOpacity(darker: Bool, dark: Bool) -> Double {

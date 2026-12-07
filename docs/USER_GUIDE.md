@@ -208,8 +208,9 @@ previously closed file connections remain disconnected.
 
 Open **Settings → View** to adjust the sidebar and contrast.
 
-- Choose **Low contrast** for subtle group backgrounds, or **High contrast**
-  for stronger colors and more distinct text and icons.
+- **Low contrast** shows group colors as tints in the sidebar and on connection
+  cards. **High contrast** uses solid group colors and highlights the selected
+  group header with the macOS selection color.
 - Use **Color group backgrounds** to show or hide group colors. Turning it off
   keeps your saved colors available for later.
 - Enable **Compact sidebar** for a simpler list. Connection rows hide status

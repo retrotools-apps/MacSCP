@@ -8,6 +8,12 @@ import Testing
 @MainActor struct SidebarNativeLayoutTests {
     @Test(arguments: [ColorScheme.light, .dark], [false, true])
     func hierarchicalSidebarRendersInANativeList(scheme: ColorScheme, compact: Bool) async throws {
+        for highContrast in [false, true] {
+            try await renderHierarchy(scheme: scheme, compact: compact, highContrast: highContrast)
+        }
+    }
+
+    private func renderHierarchy(scheme: ColorScheme, compact: Bool, highContrast: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = SessionStore(directory: directory)
@@ -34,7 +40,7 @@ import Testing
             onStopTunnel: { _ in }, onStartAllTunnels: .init { _ in }, onStopAllTunnels: { _ in }, onManageTunnels: { _ in },
             onShowKnownHosts: {}, onShowLogins: {}, sidebarCompact: compact)
         let host = NSHostingView(rootView: sidebar.modifier(SidebarWorkspaceVisibility(isVisible: true))
-            .environment(\.highContrast, true).environment(\.colorScheme, scheme))
+            .environment(\.highContrast, highContrast).environment(\.colorScheme, scheme))
         let window = NSWindow(contentRect: NSRect(x: -3000, y: -3000, width: 330, height: 650), styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
@@ -47,7 +53,7 @@ import Testing
         host.cacheDisplay(in: host.bounds, to: bitmap)
         #expect(bitmap.pixelsWide > 0 && bitmap.pixelsHigh > 0)
         if let path = ProcessInfo.processInfo.environment["MACSCP_SIDEBAR_PREVIEW"] {
-            let target = path + (compact ? ".compact.png" : "") + (scheme == .dark ? ".dark.png" : "")
+            let target = path + (compact ? ".compact.png" : "") + (highContrast ? "" : ".low.png") + (scheme == .dark ? ".dark.png" : "")
             try #require(bitmap.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: target))
         }
         func tables(_ view: NSView) -> [NSTableView] { (view as? NSTableView).map { [$0] } ?? view.subviews.flatMap(tables) }

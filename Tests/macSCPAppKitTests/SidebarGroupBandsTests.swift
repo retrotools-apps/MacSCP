@@ -158,12 +158,11 @@ import macSCPCore
 
     @Test func contentTintsRemainSubtleAndTunnelRowsStayNeutral() {
         for dark in [false, true] {
-            #expect(GroupTintStyle.cardOpacity(dark: dark) <= 0.06)
             for alternate in [false, true] {
                 #expect(GroupTintStyle.tunnelRowOpacity(alternate: alternate, dark: dark) <= 0.04)
             }
             #expect(GroupTintStyle.tunnelAccentOpacity(dark: dark)
-                    > GroupTintStyle.cardOpacity(dark: dark))
+                    > GroupTintStyle.colorOpacity(dark: dark))
         }
         #expect(GroupTintStyle.cardNeutralOpacity(darker: false, dark: false) == 0)
         #expect(GroupTintStyle.cardNeutralOpacity(darker: true, dark: false) == 0)
