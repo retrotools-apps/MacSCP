@@ -10,9 +10,12 @@ names of buttons and menus.
 1. Choose **New connection**.
 2. Select **SSH/SFTP**, **S3** or **WebDAV**, then enter the server address.
 3. Choose a reusable **Login set**, or enter credentials manually.
-4. Save the connection so you can find it again in the sidebar or
-   **All connections**.
-5. Double-click its card to connect.
+4. **Save connection**, above the action buttons, is on by default. The session
+   name follows the host until you edit it. If that name is taken, MacSCP
+   suggests a free name.
+5. Choose **Connect** to connect and save the session after a successful login,
+   or **Save** to keep it without connecting. For a one-time connection, turn
+   **Save connection** off before choosing **Connect**.
 
 Login sets keep an account reusable across several connections. They can use a
 password, private key or local SSH agent; passwords and key passphrases remain

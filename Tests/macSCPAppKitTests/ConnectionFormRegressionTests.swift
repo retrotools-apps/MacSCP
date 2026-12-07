@@ -23,7 +23,7 @@ struct ConnectionFormRegressionTests {
         #expect(tab.isNewConnectionFormDismissed)
         #expect(form.state == .idle)
         #expect(form.password.isEmpty)
-        #expect(!form.shouldSaveSession)
+        #expect(form.shouldSaveSession)
     }
 
     @Test func keySelectionStartsInSSHWithoutATypedPath() {

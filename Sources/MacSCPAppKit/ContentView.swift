@@ -1083,7 +1083,7 @@ struct ContentView: View {
         case .notRequested, .failed: nil
         }
         return sessionListViewModel.save(
-            name: form.saveName.trimmingCharacters(in: .whitespacesAndNewlines),
+            name: SessionNameRule.asSaved(form.nameForSaving(avoiding: sessionListViewModel.sessions)),
             values: form.values,
             password: SessionSecretPolicy.valueToPersist(
                 resolvedSecret: form.resolvedSecret, kind: form.kind, authChoice: form.authChoice,
@@ -2288,7 +2288,7 @@ struct ContentView: View {
         // this field straight from `stored.name`.
         form.saveName = SessionNameCollision.freeName(
             basedOn: host.alias, avoiding: sessionListViewModel.sessions)
-        form.shouldSaveSession = false
+        form.shouldSaveSession = true
         if let identityFile = host.identityFile {
             form.authChoice = .privateKey
             form.keyPath = identityFile

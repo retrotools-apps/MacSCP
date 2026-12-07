@@ -277,6 +277,34 @@ struct ConnectionViewModelTests {
         #expect(fs != nil)
     }
 
+    @Test func newConnectionSuggestsTheHostUntilTheNameIsEdited() {
+        let vm = makeVM()
+        #expect(vm.shouldSaveSession)
+        vm.values[SSHField.host] = "files.invalid"
+        #expect(vm.saveName == "files.invalid")
+        let existing = [StoredSession(id: UUID(), name: "files.invalid", kind: .ssh)]
+        #expect(vm.nameForSaving(avoiding: existing) == "files.invalid 2")
+        vm.saveName = "Office"
+        vm.host = "backup.invalid"
+        #expect(vm.nameForSaving(avoiding: existing) == "Office")
+        vm.shouldSaveSession = false
+        vm.endEditing()
+        #expect(vm.shouldSaveSession && vm.saveName.isEmpty)
+        vm.host = "new.invalid"
+        #expect(vm.saveName == "new.invalid")
+    }
+
+    @Test func suggestedSessionNameUsesOnlyTheActiveBackendHost() {
+        let vm = makeVM()
+        vm.kind = .s3
+        vm.values[S3Field.endpoint] = "https://objects.invalid:9443"
+        vm.values[S3Field.bucket] = "archive"
+        #expect(vm.saveName == "objects.invalid")
+        vm.kind = .webdav
+        vm.values[WebDAVField.baseURL] = "https://drive.invalid:8443/share"
+        #expect(vm.saveName == "drive.invalid")
+    }
+
     @Test func saveRequestedWithEmptyNameFlagsSaveNameField() async {
         let vm = makeVM(connector: { _, _ in
             Issue.record("Connector must not run without a session name")
@@ -1291,7 +1319,7 @@ struct ConnectionViewModelTests {
         #expect(vm.password.isEmpty)
         #expect(vm.authChoice == .password)
         #expect(vm.keyPath.isEmpty)
-        #expect(vm.shouldSaveSession == false)
+        #expect(vm.shouldSaveSession)
         #expect(vm.saveName.isEmpty)
         #expect(vm.state == .idle)
     }

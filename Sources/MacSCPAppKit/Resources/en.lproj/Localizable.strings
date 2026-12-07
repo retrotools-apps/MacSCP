@@ -123,7 +123,7 @@
 "connection.field.keyPath.placeholder" = "~/.ssh/id_ed25519";
 "connection.field.keyPath.browseHelp" = "Choose key file";
 "connection.field.passphrase" = "Passphrase (optional)";
-"connection.saveToggle" = "Save as session";
+"connection.saveToggle" = "Save connection";
 "connection.field.saveName" = "Session name";
 "connection.field.saveName.placeholder" = "e.g. hetzner-web";
 "connection.saveName.replaces %@" = "Saving replaces the existing session “%@”.";

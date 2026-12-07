@@ -56,7 +56,7 @@ struct ConnectionFormView: View {
     /// the store and credential write both succeeded.
     var onSaveEdited: (StoredSession, String?) -> Bool = { _, _ in true }
     /// NEW-mode "Save": writes the form as a stored session without dialing.
-    /// Offered only while "Save as session" is on — that toggle is what says
+    /// Offered only while "Save connection" is on — that toggle is what says
     /// the form is meant to become a session, and it is what reveals the
     /// name field this save needs. Called after
     /// `ConnectionViewModel.validateForNewSave()` has already passed, so the
@@ -179,6 +179,10 @@ struct ConnectionFormView: View {
         return false
     }
 
+    private var displayedSaveName: String {
+        viewModel.nameForSaving(avoiding: sessionList.sessions)
+    }
+
     /// What saving would do to a stored session of the same name, or `nil`
     /// when no stored session carries it. The view decides nothing about
     /// it: which session that is, whether the form's own session counts,
@@ -189,7 +193,7 @@ struct ConnectionFormView: View {
     /// a second place that decides what a name is.
     private var nameConflict: SessionNameConflict? {
         SessionNameConflict.build(
-            name: viewModel.saveName, mode: viewModel.mode, in: sessionList.sessions)
+            name: displayedSaveName, mode: viewModel.mode, in: sessionList.sessions)
     }
 
     /// True while Set mode has nothing selected yet — the three connect/save
@@ -273,7 +277,7 @@ struct ConnectionFormView: View {
     ///
     /// Switching the auth kind is a COMMAND, not a value change: the view
     /// model clears the secret so the password typed for `.password` does not
-    /// reappear prefilled in the passphrase row — from where "Save as session"
+    /// reappear prefilled in the passphrase row — from where "Save connection"
     /// or "Save as new login set" would write the user's account password into
     /// the Keychain as a key passphrase. The hand-written picker routed
     /// through this; binding the generic picker straight to the field silently
@@ -447,14 +451,6 @@ struct ConnectionFormView: View {
                             .font(.title2.bold())
 
                         VStack(alignment: .leading, spacing: 8) {
-                            if !isEditMode {
-                                FormRow(label: "") {
-                                    Toggle(
-                                        L10n.string("connection.saveToggle", "Save as session"),
-                                        isOn: $viewModel.shouldSaveSession)
-                                }
-                            }
-
                             if isEditMode || viewModel.shouldSaveSession {
                                 sessionIdentityAndAppearanceSection
 
@@ -487,6 +483,14 @@ struct ConnectionFormView: View {
                     .background(PersistentVerticalScroller())
                 }
                 .scrollIndicators(.visible)
+
+                if !isEditMode {
+                    Divider()
+                    Toggle(L10n.string("connection.saveToggle", "Save connection"),
+                           isOn: $viewModel.shouldSaveSession)
+                        .toggleStyle(.switch)
+                        .disabled(isConnecting || isHandingOff)
+                }
 
                 HStack {
                     Spacer()
@@ -534,7 +538,7 @@ struct ConnectionFormView: View {
                         .keyboardShortcut(.cancelAction)
                         .buttonStyle(.polished)
                         // Save without dialing (tab-context-menu fix round).
-                        // Shown only while "Save as session" is on: with the
+                        // Shown only while "Save connection" is on: with the
                         // toggle off there is no session being described and no
                         // name field on screen, so a Save button would be an
                         // offer the form cannot keep. Same submit sequence as
@@ -724,7 +728,7 @@ struct ConnectionFormView: View {
             let saveNameLabel = L10n.string("connection.field.saveName", "Session name")
             FormRow(label: saveNameLabel) {
                 TextField(
-                    saveNameLabel, text: $viewModel.saveName,
+                    saveNameLabel, text: Binding(get: { displayedSaveName }, set: { viewModel.saveName = $0 }),
                     prompt: Text(L10n.string(
                         "connection.field.saveName.placeholder", "e.g. hetzner-web")))
             }

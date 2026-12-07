@@ -125,7 +125,7 @@
 "connection.field.keyPath.placeholder" = "~/.ssh/id_ed25519";
 "connection.field.keyPath.browseHelp" = "Choisir le fichier de clé";
 "connection.field.passphrase" = "Phrase secrète (optionnel)";
-"connection.saveToggle" = "Enregistrer comme session";
+"connection.saveToggle" = "Enregistrer la connexion";
 "connection.field.saveName" = "Nom de la session";
 "connection.field.saveName.placeholder" = "p. ex. hetzner-web";
 "connection.saveName.replaces %@" = "L’enregistrement remplacera la session existante « %@ ».";

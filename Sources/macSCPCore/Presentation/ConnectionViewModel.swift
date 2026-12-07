@@ -276,8 +276,24 @@ public final class ConnectionViewModel {
     }
 
     /// Save the session after a successful connect (store + keychain)?
-    public var shouldSaveSession: Bool = false
-    public var saveName: String = ""
+    public var shouldSaveSession = true
+    private var explicitSaveName: String?
+
+    /// New connections follow their destination until the name is edited.
+    /// Keep a deliberately cleared field empty so the user can retype it.
+    public var saveName: String {
+        get { explicitSaveName ?? BackendDescriptor.descriptor(for: kind).endpoint(values)?.host ?? "" }
+        set { explicitSaveName = newValue }
+    }
+
+    /// Check the current list both when displaying and when saving a suggestion.
+    public func nameForSaving(avoiding sessions: [StoredSession]) -> String {
+        if let explicitSaveName { return explicitSaveName }
+        let host = saveName
+        guard !host.isEmpty else { return "" }
+        return SessionNameCollision.freeName(basedOn: host, avoiding: sessions)
+    }
+
     public var appearance = SessionAppearance()
     /// Group assignment shown by the picker — applies while saving a new
     /// session (`shouldSaveSession == true`) AND while editing a stored one.
@@ -907,8 +923,7 @@ public final class ConnectionViewModel {
     ///
     /// Answers ONE question — can this connection be resolved — and therefore
     /// does NOT check the save name. That check belongs to whichever caller
-    /// actually writes a session, and each of them makes it ahead of this
-    /// call: `connect()` when `shouldSaveSession` is set, and
+    /// actually writes a session: `connect()` when `shouldSaveSession` is set, and
     /// `validateForNewSave()` always, since writing is all it does. It is a
     /// rule of the form's SAVE, and a form legitimately carries
     /// `shouldSaveSession == true` with a blank name while the user is still
@@ -1026,14 +1041,6 @@ public final class ConnectionViewModel {
             if currentAttempt == myAttempt { hostKeyPrompt = nil }
         }
 
-        if shouldSaveSession,
-           saveName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            fail(.failed(
-                message: CoreL10n.string("core.connect.saveNameEmpty"), field: .saveName),
-                 origin: origin)
-            return nil
-        }
-
         let dialed: ConnectionConfig
         switch resolveConfigWithoutDialing() {
         case .failed(let failure):
@@ -1041,6 +1048,14 @@ public final class ConnectionViewModel {
             return nil
         case .resolved(let config):
             dialed = config
+        }
+
+        if shouldSaveSession,
+           saveName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            fail(.failed(
+                message: CoreL10n.string("core.connect.saveNameEmpty"), field: .saveName),
+                 origin: origin)
+            return nil
         }
 
         let logFields = Self.connectLogFields(for: dialed)
@@ -1855,8 +1870,8 @@ public final class ConnectionViewModel {
         // blank SSH form — host/username/secret empty, port 22, auth
         // `password` — plus a blank jump block.
         values = BackendDescriptor.descriptor(for: kind).defaultValues
-        shouldSaveSession = false
-        saveName = ""
+        shouldSaveSession = true
+        explicitSaveName = nil
         saveAsNewLoginSet = false
         newLoginSetName = ""
         state = .idle
@@ -1956,13 +1971,13 @@ public final class ConnectionViewModel {
     /// so this refuses outright rather than quietly doing the wrong one.
     public func validateForNewSave() -> Bool {
         guard case .new = mode else { return false }
+        if case .failed(let failure) = resolveConfigWithoutDialing() {
+            fail(failure)
+            return false
+        }
         guard !saveName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             fail(.failed(
                 message: CoreL10n.string("core.connect.saveNameEmpty"), field: .saveName))
-            return false
-        }
-        if case .failed(let failure) = resolveConfigWithoutDialing() {
-            fail(failure)
             return false
         }
         state = .idle

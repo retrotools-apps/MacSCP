@@ -108,7 +108,7 @@
 "connection.field.keyPath.placeholder" = "~/.ssh/id_ed25519";
 "connection.field.keyPath.browseHelp" = "Alegeți fișierul cheie";
 "connection.field.passphrase" = "Frază de acces (opțională)";
-"connection.saveToggle" = "Salvează ca sesiune";
+"connection.saveToggle" = "Salvează conexiunea";
 "connection.field.saveName" = "Numele sesiunii";
 "connection.field.saveName.placeholder" = "de exemplu, hetzner-web";
 "connection.saveName.replaces %@" = "Economiile înlocuiesc sesiunea existentă ? %@.";
