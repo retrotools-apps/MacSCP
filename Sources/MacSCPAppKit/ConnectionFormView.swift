@@ -451,7 +451,7 @@ struct ConnectionFormView: View {
                             .font(.title2.bold())
 
                         VStack(alignment: .leading, spacing: 8) {
-                            if isEditMode || viewModel.shouldSaveSession {
+                            if isEditMode {
                                 sessionIdentityAndAppearanceSection
 
                                 Divider().padding(.vertical, 3)
@@ -486,10 +486,16 @@ struct ConnectionFormView: View {
 
                 if !isEditMode {
                     Divider()
-                    Toggle(L10n.string("connection.saveToggle", "Save connection"),
-                           isOn: $viewModel.shouldSaveSession)
-                        .toggleStyle(.switch)
-                        .disabled(isConnecting || isHandingOff)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle(L10n.string("connection.saveToggle", "Save connection"),
+                               isOn: $viewModel.shouldSaveSession)
+                            .toggleStyle(.switch)
+                        if viewModel.shouldSaveSession {
+                            sessionIdentityAndAppearanceSection
+                                .textFieldStyle(.roundedBorder)
+                        }
+                    }
+                    .disabled(isConnecting || isHandingOff)
                 }
 
                 HStack {

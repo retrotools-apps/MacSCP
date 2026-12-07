@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import MacSCPTestSupport
+import SwiftUI
 import Testing
 @testable import MacSCPAppKit
 @testable import macSCPCore
@@ -47,6 +48,49 @@ struct ConnectionFormRegressionTests {
 
     @Test func theCompactWindowFitsTheFormAndTheWidestSidebar() {
         #expect(MainWindowSizePlan.formSize.width >= CGFloat(SettingsStore.sidebarWidthRange.upperBound) + 500)
+    }
+
+    @Test(.timeLimit(.minutes(1)), arguments: [520, 800])
+    func newSessionFieldsFollowTheSaveSwitch(width: Int) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let keys = ManagedKeyStore(directory: directory)
+        let list = SessionListViewModel(store: SessionStore(directory: directory), secrets: NoSecretsStore(),
+            auditStore: AuditLogStore(directory: directory), loginSetStore: LoginSetStore(directory: directory), keys: keys)
+        let model = ConnectionViewModel(connector: { _, _ in throw CancellationError() })
+        model.host = "files.example.invalid"
+        model.saveName = "Fixture session"
+        let view = ConnectionFormView(viewModel: model, sessionList: list, managedKeyStore: keys,
+            secretStore: NoSecretsStore(), currentReconnectAttempt: { UUID() }, onConnected: { _, _ in })
+        let host = NSHostingView(rootView: view)
+        let window = NSWindow(contentRect: NSRect(x: -3000, y: -3000, width: width, height: 560),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        window.orderBack(nil)
+        defer { window.close() }
+
+        func controls<T: NSView>(_ type: T.Type, in view: NSView) -> [T] {
+            if let control = view as? T { return [control] }
+            return view.subviews.flatMap { controls(type, in: $0) }
+        }
+        for save in [true, false, true] {
+            model.shouldSaveSession = save
+            try await pollUntil("the save switch reflects the new form state") {
+                host.layoutSubtreeIfNeeded()
+                let toggle = controls(NSSwitch.self, in: host).first { $0.enclosingScrollView == nil }
+                return toggle?.state == (save ? .on : .off)
+            }
+            let toggle = try #require(controls(NSSwitch.self, in: host).first { $0.enclosingScrollView == nil })
+            let fields = controls(NSTextField.self, in: host).filter { $0.stringValue == model.saveName && $0.isEditable }
+            if save {
+                let name = try #require(fields.first)
+                #expect(fields.count == 1)
+                #expect(name.convert(name.bounds, to: nil).maxY <= toggle.convert(toggle.bounds, to: nil).minY)
+            } else {
+                #expect(fields.isEmpty)
+            }
+        }
     }
 
     @Test func connectionFormScrollbarStaysDiscoverable() {

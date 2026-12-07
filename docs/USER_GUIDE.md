@@ -10,8 +10,9 @@ names of buttons and menus.
 1. Choose **New connection**.
 2. Select **SSH/SFTP**, **S3** or **WebDAV**, then enter the server address.
 3. Choose a reusable **Login set**, or enter credentials manually.
-4. **Save connection**, above the action buttons, is on by default. The session
-   name follows the host until you edit it. If that name is taken, MacSCP
+4. **Save connection** is on by default. Directly below the switch, you can
+   edit the session name, choose a group, and set the icon and its color.
+   The name follows the host until you edit it. If that name is taken, MacSCP
    suggests a free name.
 5. Choose **Connect** to connect and save the session after a successful login,
    or **Save** to keep it without connecting. For a one-time connection, turn
