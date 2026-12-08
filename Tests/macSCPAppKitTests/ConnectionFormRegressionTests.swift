@@ -51,13 +51,14 @@ struct ConnectionFormRegressionTests {
     }
 
     @Test(.timeLimit(.minutes(1)), arguments: [520, 800])
-    func newSessionFieldsFollowTheSaveSwitch(width: Int) async throws {
+    func newSessionFieldsScrollWithTheSaveSwitch(width: Int) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let keys = ManagedKeyStore(directory: directory)
         let list = SessionListViewModel(store: SessionStore(directory: directory), secrets: NoSecretsStore(),
             auditStore: AuditLogStore(directory: directory), loginSetStore: LoginSetStore(directory: directory), keys: keys)
         let model = ConnectionViewModel(connector: { _, _ in throw CancellationError() })
+        model.jumpEnabled = true
         model.host = "files.example.invalid"
         model.saveName = "Fixture session"
         let view = ConnectionFormView(viewModel: model, sessionList: list, managedKeyStore: keys,
@@ -78,14 +79,22 @@ struct ConnectionFormRegressionTests {
             model.shouldSaveSession = save
             try await pollUntil("the save switch reflects the new form state") {
                 host.layoutSubtreeIfNeeded()
-                let toggle = controls(NSSwitch.self, in: host).first { $0.enclosingScrollView == nil }
+                let toggle = controls(NSSwitch.self, in: host).first
                 return toggle?.state == (save ? .on : .off)
             }
-            let toggle = try #require(controls(NSSwitch.self, in: host).first { $0.enclosingScrollView == nil })
+            let toggle = try #require(controls(NSSwitch.self, in: host).first)
+            let server = try #require(controls(NSTextField.self, in: host).first { $0.stringValue == model.host })
+            let scroll = try #require(server.enclosingScrollView)
+            #expect(toggle.enclosingScrollView === scroll)
             let fields = controls(NSTextField.self, in: host).filter { $0.stringValue == model.saveName && $0.isEditable }
             if save {
                 let name = try #require(fields.first)
                 #expect(fields.count == 1)
+                #expect(name.enclosingScrollView === scroll)
+                let document = try #require(scroll.documentView)
+                #expect(document.bounds.height > scroll.contentView.bounds.height)
+                name.scrollToVisible(name.bounds)
+                #expect(scroll.documentVisibleRect.intersects(name.convert(name.bounds, to: document)))
                 #expect(name.convert(name.bounds, to: nil).maxY <= toggle.convert(toggle.bounds, to: nil).minY)
             } else {
                 #expect(fields.isEmpty)

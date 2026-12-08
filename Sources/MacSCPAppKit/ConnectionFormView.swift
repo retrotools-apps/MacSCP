@@ -477,6 +477,21 @@ struct ConnectionFormView: View {
                         }
                         .textFieldStyle(.roundedBorder)
                         .disabled(isConnecting)
+
+                        if !isEditMode {
+                            Divider()
+                            VStack(alignment: .leading, spacing: 8) {
+                                Toggle(L10n.string("connection.saveToggle", "Save connection"),
+                                       isOn: $viewModel.shouldSaveSession)
+                                    .toggleStyle(.switch)
+                                if viewModel.shouldSaveSession {
+                                    sessionIdentityAndAppearanceSection
+                                        .textFieldStyle(.roundedBorder)
+                                }
+                            }
+                            .disabled(isConnecting || isHandingOff)
+                            .padding(.bottom, 12)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.trailing, 12)
@@ -484,19 +499,7 @@ struct ConnectionFormView: View {
                 }
                 .scrollIndicators(.visible)
 
-                if !isEditMode {
-                    Divider()
-                    VStack(alignment: .leading, spacing: 8) {
-                        Toggle(L10n.string("connection.saveToggle", "Save connection"),
-                               isOn: $viewModel.shouldSaveSession)
-                            .toggleStyle(.switch)
-                        if viewModel.shouldSaveSession {
-                            sessionIdentityAndAppearanceSection
-                                .textFieldStyle(.roundedBorder)
-                        }
-                    }
-                    .disabled(isConnecting || isHandingOff)
-                }
+                if !isEditMode { Divider() }
 
                 HStack {
                     Spacer()
