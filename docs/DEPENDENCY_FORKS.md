@@ -1,5 +1,13 @@
 # Vendored SSH dependencies
 
+## Release readiness review — 2026-12-08
+
+For 1.5.3, the upstream heads for Citadel, Joannis NIOSSH and BigInt matched the revisions recorded in the October 27 review. Their GitHub advisory APIs each returned zero published advisories. The native key, SSH agent, TLS gateway and deployment-floor adaptations still require the local snapshots.
+
+Sparkle 2.10.1 was the latest stable upstream release. Two advisories published since the November 14 review were checked against the direct edition. Its build disables the installer launcher XPC service required by the sandbox escape advisory. Updates deliver signed application bundles inside DMGs and require a signed feed. The package downgrade advisory covers installer packages. The five earlier advisories exclude the pinned 2.9.6 release. Retain the audited source and local Argument Parser integration.
+
+[Installer service advisory](https://github.com/sparkle-project/Sparkle/security/advisories/GHSA-rw5q-p75w-q253) · [Package update advisory](https://github.com/sparkle-project/Sparkle/security/advisories/GHSA-gcjm-h3jh-p2vc)
+
 ## Release readiness review — 2026-11-14
 
 Rechecked upstream heads, commit summaries and public advisory APIs for 1.5.0.

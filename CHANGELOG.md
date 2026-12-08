@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3] (2026-12-08)
+
+### Highlights
+
+* **connections:** Save new connections by default. The session name follows the host until you edit it. Scroll to the end of the form to set the name, group, icon and color under the Save connection switch.
+* **appearance:** Selected groups use the macOS selection highlight in high contrast. Group colors are easier to distinguish in the subtle color mode.
+
 ## [1.5.2] (2026-11-18)
 
 ### Highlights
